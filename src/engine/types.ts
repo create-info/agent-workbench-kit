@@ -45,6 +45,7 @@ export type StepRecord = {
   name: string;
   agent?: string;
   status: string;
+  statusLabel?: string;
   output?: string | null;
   note?: string | null;
   startedAt?: Date | null;

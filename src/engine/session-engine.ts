@@ -151,7 +151,7 @@ export function createSessionEngine(deps: EngineDeps) {
     return (await store.getSession(session.id))!;
   }
 
-  async function refineSession(sessionId: string, content: string): Promise<void> {
+  async function refineSession(sessionId: string, content: string) {
     const session = await store.getSession(sessionId);
     if (!session) throw new EngineError("会话不存在", 404);
     if (session.status !== "WAITING_CONFIRM") {
@@ -170,6 +170,7 @@ export function createSessionEngine(deps: EngineDeps) {
     });
     await saveUnderstanding(sessionId, u, "WAITING_CONFIRM");
     await planMessage(sessionId, u);
+    return u;
   }
 
   async function confirmSession(sessionId: string, opts: { budgetCap?: number } = {}) {
