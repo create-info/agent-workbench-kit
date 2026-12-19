@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | `src/server/gateway.ts` | OpenAI 兼容模型网关：多端点、按 modelId 选择、故障转移、熔断、token 计量 | 直接复用 |
 | `src/server/requirement-understanding.ts` | 需求理解技能：复述 / 拆解 / 澄清 / 假设 / 7 步计划；模型失败自动降级 | 直接复用（fallback 由宿主提供） |
+| `src/engine/*` | **通用会话引擎**：`createSessionEngine(deps)` 实现理解/确认/tick/介入/审核/getDetail；只依赖 `SessionStore` + `PipelineAdapter` 两个接口 | 直接复用（自己写适配器） |
+| `tests/engine.test.mts` | 内存适配器回归测试：完整走通理解→确认→逐步执行→介入→审核→完成 | 直接用/参考 |
 | `src/react/AgentNewForm.tsx` | 新建会话表单（需求、机构、模型选择） | 直接用/微调 |
 | `src/react/AgentSessionView.tsx` | 会话实时视图：时间线、7 步进度、token/扣费、暂停/继续/介入/重试/审核 | 直接用/微调 |
 | `src/react/ui.tsx` | 组件用到的 Badge / Card / PageHeader / ProgressBar | 可直接用 |
@@ -24,12 +26,16 @@
    - 如果你已有自己的「项目/任务」模型，加一个 `guidance String?` 字段即可（用于承载介入指导）。
 2. 复制 `src/server/gateway.ts` 和 `src/server/requirement-understanding.ts`。
 3. 复制 `src/react/*` 到你的 `components/`，确保 `lucide-react` 已安装；把 `agent-workbench.css` 合进全局样式，并在 `tailwind.config` 里配置 `brand` 色板与 `shadow-card`（见 INTEGRATION）。
-4. 参照 `examples/reference/sessions.ts` 实现你的会话服务：
-   - `createAgentSession`（理解需求，不启动流水线）
-   - `refineAgentSession`（待确认阶段补充需求 → 重新理解）
-   - `confirmAgentSession`（确认后才创建项目并计费，Step1 复用理解结果）
-   - `tickAgentSession`（每次只执行一步，浏览器轮询驱动）
-   - `interveneAgentSession`（pause / resume / guidance / retry / approve / reject）
+4. 实现两个适配器并创建引擎（推荐）：
+   ```ts
+   const engine = createSessionEngine({
+     store: mySessionStore,        // 实现 SessionStore（Prisma/Drizzle/内存均可）
+     pipeline: myPipeline,         // 实现 PipelineAdapter（你的 7 步执行器）
+     understand: (input) => understandRequirement(input, deps),
+     createProject: async ({ session, budgetCap }) => ({ projectId: "..." }),
+   });
+   ```
+   `sessions.ts`（参考实现）与 engine 方法一一对应：`createSession / refineSession / confirmSession / tickSession / interveneSession / getDetail`。
 5. 参照 `examples/reference/api/sessions/` 暴露 5 个接口；页面用 `<AgentNewForm/>` 和 `<AgentSessionView/>`。
 6. 在 `MODEL_ENDPOINTS` 配置模型与客户侧单价（`creditsPer1kInput / creditsPer1kOutput`）。
 

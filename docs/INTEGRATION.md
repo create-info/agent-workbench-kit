@@ -16,6 +16,37 @@
 
 `busyUntil` 用于 tick 的原子抢占，避免多个轮询同时执行同一步。
 
+## 1.5 通用会话引擎（推荐直接用）
+
+`src/engine/session-engine.ts` 把 BuildFlow 的会话编排逻辑抽成了与 ORM/框架无关的 engine：
+
+```ts
+import { createSessionEngine } from "./src/engine";
+
+const engine = createSessionEngine({
+  store,          // SessionStore：会话 + 消息的读写（Prisma / Drizzle / 内存）
+  pipeline,       // PipelineAdapter：项目步骤的读取、单步执行、暂停/继续、审核、重试、指导
+  understand,     // (input) => understandRequirement(input, deps)
+  createProject,  // ({ session, budgetCap }) => { projectId }，Step1 复用理解结果并计费
+  isPauseError,   // 可选：判断预算/余额类错误（暂停而非失败）
+});
+
+await engine.createSession({ requirement, customerId, modelId });
+await engine.refineSession(id, "补充需求");
+await engine.confirmSession(id, { budgetCap: 5000 });
+await engine.tickSession(id);                 // 每次只推进一步
+await engine.interveneSession(id, { action: "guidance", content: "课时不能为负" });
+const detail = await engine.getDetail(id);    // 直接喂给 AgentSessionView
+```
+
+两个适配器接口见 `src/engine/types.ts`：
+
+- `SessionStore`：`createSession / getSession / updateSession / claimTick / releaseTick / appendMessage / listMessages / listUserMessages`
+  - `claimTick` 必须是原子操作（只有 `status=RUNNING` 且未锁/锁过期才成功），防止并发 tick 重复执行
+- `PipelineAdapter`：`getSnapshot / executeStep / pauseProject / resumeProject / setGuidance / decideReview / retryBlockedStep`
+
+引擎行为与 BuildFlow 的 `sessions.ts` 一致，`tests/engine.test.mts` 用内存适配器验证了完整链路。BuildFlow 目前仍使用内联的 `sessions.ts`（`examples/reference`），后续可切到 engine。
+
 ## 2. API 契约（UI 组件会调用）
 
 | 方法 | 路径 | 入参 | 返回 |

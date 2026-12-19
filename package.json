@@ -8,5 +8,10 @@
     "lucide-react": ">=0.400.0",
     "next": ">=15.0.0",
     "react": ">=19.0.0"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "tsx tests/engine.test.mts",
+    "typecheck": "tsc --noEmit"
   }
 }
