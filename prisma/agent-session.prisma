@@ -1,0 +1,46 @@
+// 复制到宿主项目的 prisma/schema.prisma，并执行 prisma db push / migrate。
+
+/// 智能体会话：先理解需求，确认后驱动交付流水线，可随时介入。
+model AgentSession {
+  id               String    @id @default(cuid())
+  title            String
+  requirement      String
+  status           String    @default("UNDERSTANDING") // UNDERSTANDING / WAITING_CONFIRM / RUNNING / WAITING_REVIEW / PAUSED / COMPLETED / FAILED
+  customerId       String
+  projectId        String?
+  modelId          String    @default("auto")
+  provider         String?
+  model            String?
+  promptTokens     Int       @default(0)
+  completionTokens Int       @default(0)
+  estimatedCost    Float     @default(0)
+  structuredJson   String?
+  planJson         String?
+  questionsJson    String?
+  busyUntil        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  messages AgentMessage[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([projectId])
+}
+
+/// 会话时间线：用户输入、理解结果、步骤事件、介入指导、审核、错误。
+model AgentMessage {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   AgentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String       // user / assistant / system
+  kind      String       // text / plan / question / step / guidance / review / error
+  content   String
+  metaJson  String?
+  createdAt DateTime     @default(now())
+
+  @@index([sessionId, createdAt])
+}
+
+// 宿主项目通常还需要一个字段保存介入指导，例如：
+// model Project { ... guidance String? }
