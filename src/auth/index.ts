@@ -9,6 +9,7 @@ export {
   normalizeAccount,
   registerAccount,
   verifyLogin,
+  DEFAULT_ORG_NAME,
   type AuthSession,
   type AuthStore,
   type StoredAuthUser,

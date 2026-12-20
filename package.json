@@ -1,6 +1,6 @@
 {
   "name": "@xxm/agent-workbench-kit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "可复用的 AI Agent 交付模块：会话引擎 + 通用登录注册（手机号/邮箱 + scrypt + HMAC 会话）",
   "license": "Apache-2.0",

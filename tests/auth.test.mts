@@ -77,4 +77,16 @@ assert.ok((await verifyLogin(store, "13900001111", "pass66")) !== null);
 assert.ok((await verifyLogin(store, "13900001111", "bad-pass")) === null);
 console.log("✓ 注册（重复 409 / 弱密码拦截）与登录校验");
 
+// 机构名可后补：不填也能注册，使用占位名
+const { DEFAULT_ORG_NAME } = await import("../src/auth/index.ts");
+const store2 = memoryStore();
+const orgNames = [];
+store2.createAccount = async (input) => {
+  orgNames.push(input.orgName);
+  return { userId: "u2", customerId: "c2" };
+};
+await registerAccount(store2, { account: "13700003333", password: "pass66" });
+assert.equal(orgNames[0], DEFAULT_ORG_NAME, "未填机构名应使用占位名");
+console.log("✓ 机构名可后补：未填时注册不阻塞，使用占位机构名");
+
 console.log("\nauth 模块测试全部通过");

@@ -113,14 +113,17 @@ export type RegisterInput = {
   password?: string;
 };
 
+/** orgName 未填写时的占位机构名：应用可在首次交付时按需求自动改名 */
+export const DEFAULT_ORG_NAME = "我的机构";
+
 export async function registerAccount(
   store: AuthStore,
   input: RegisterInput
 ): Promise<{ userId: string; customerId: string | null; session: AuthSession }> {
   const account = normalizeAccount(input.account ?? input.username);
-  const orgName = input.orgName?.trim();
+  // 机构名可后补：先注册用起来，首次交付时按需求自动确定品牌名
+  const orgName = input.orgName?.trim() || DEFAULT_ORG_NAME;
   const password = input.password ?? "";
-  if (!orgName) throw new AuthError("请填写机构 / 品牌名称");
   if (password.length < 6) throw new AuthError("密码至少 6 位");
 
   const dup = await store.findUserByName(account);
