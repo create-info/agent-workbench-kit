@@ -4,6 +4,33 @@
 
 从 BuildFlow 的 AI 交付工作台抽取，目标是在后续项目里「复制 + 改几处就能用」。
 
+## Auth：通用登录注册（v0.2 新增）
+
+手机号 / 邮箱 + 密码的登录注册，零外部依赖（Node 内置 scrypt + HMAC 签名 cookie），
+框架无关核心 + Next.js App Router 适配，持久化由使用方用一行适配器接入自己的 ORM。
+
+```ts
+// lib/auth.ts（你的应用里）
+import { createNextAuth } from "@xxm/agent-workbench-kit/auth/next";
+import { prismaAuthStore } from "./auth-store"; // 你的 Prisma 适配器（实现 AuthStore 两个方法）
+
+export const auth = createNextAuth({
+  secret: process.env.AUTH_SECRET!,
+  enabled: process.env.AUTH_ENABLED === "true",
+  store: prismaAuthStore,
+});
+
+// app/api/auth/login/route.ts    → export const POST = auth.loginHandler;
+// app/api/auth/logout/route.ts   → export const POST = auth.logoutHandler;
+// app/api/auth/register/route.ts → export const POST = auth.registerHandler;
+// 页面守卫：await auth.requireUser() / auth.requireFounder()
+// API 守卫：const { session, error } = await auth.guardApi({ founderOnly: true });
+```
+
+- 注册账号 = 手机号（`1xxxxxxxxxx`）或邮箱（小写归一化），重复返回 409，密码至少 6 位
+- `AuthStore` 只需实现 `findUserByName` 与 `createAccount` 两个方法即可接入任意数据库
+- 未开启 `enabled` 时为演示模式：守卫全部放行并返回演示会话
+
 ## 包含什么
 
 | 目录 | 内容 | 可复用度 |

@@ -1,8 +1,8 @@
 {
   "name": "@xxm/agent-workbench-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "可复用的 AI Agent 交付对话模块：需求理解 → 计划确认 → 逐步执行 → 实时可见 → 随时介入",
+  "description": "可复用的 AI Agent 交付模块：会话引擎 + 通用登录注册（手机号/邮箱 + scrypt + HMAC 会话）",
   "license": "Apache-2.0",
   "peerDependencies": {
     "lucide-react": ">=0.400.0",
@@ -11,13 +11,24 @@
   },
   "type": "module",
   "scripts": {
-    "test": "tsx tests/engine.test.mts",
+    "test": "tsx tests/engine.test.mts && tsx tests/auth.test.mts",
     "typecheck": "tsc --noEmit"
   },
   "exports": {
     ".": "./src/engine/index.ts",
     "./engine": "./src/engine/index.ts",
     "./server/gateway": "./src/server/gateway.ts",
-    "./server/requirement-understanding": "./src/server/requirement-understanding.ts"
+    "./server/requirement-understanding": "./src/server/requirement-understanding.ts",
+    "./auth": "./src/auth/index.ts",
+    "./auth/next": "./src/auth/next.ts",
+    "./auth/core": "./src/auth/core.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0",
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "@types/react": "^19.0.0"
   }
 }

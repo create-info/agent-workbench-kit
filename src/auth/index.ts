@@ -1,0 +1,16 @@
+export {
+  AuthError,
+  PHONE_RE,
+  EMAIL_RE,
+  hashPassword,
+  verifyPassword,
+  createToken,
+  parseToken,
+  normalizeAccount,
+  registerAccount,
+  verifyLogin,
+  type AuthSession,
+  type AuthStore,
+  type StoredAuthUser,
+  type RegisterInput,
+} from "./core";
